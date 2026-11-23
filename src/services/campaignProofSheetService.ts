@@ -396,8 +396,12 @@ export const fetchCampaignProofRows = async (apiUrl?: string): Promise<CampaignP
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-    const res = await fetch(url, {
+    const cacheBuster = `_t=${Date.now()}`;
+    const requestUrl = url.includes('?') ? `${url}&${cacheBuster}` : `${url}?${cacheBuster}`;
+
+    const res = await fetch(requestUrl, {
       signal: controller.signal,
+      cache: 'no-store',
       headers: {
         Accept: 'text/csv, application/json, text/plain, */*',
       },
@@ -430,8 +434,11 @@ export const fetchCampaignProofRows = async (apiUrl?: string): Promise<CampaignP
       try {
         const sController = new AbortController();
         const sTimeout = setTimeout(() => sController.abort(), 6000);
-        const sRes = await fetch(socialUrl, {
+        const sCacheBuster = `_t=${Date.now()}`;
+        const sRequestUrl = socialUrl.includes('?') ? `${socialUrl}&${sCacheBuster}` : `${socialUrl}?${sCacheBuster}`;
+        const sRes = await fetch(sRequestUrl, {
           signal: sController.signal,
+          cache: 'no-store',
           headers: { Accept: 'text/csv, text/plain, */*' }
         });
         clearTimeout(sTimeout);
