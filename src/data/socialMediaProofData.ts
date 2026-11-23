@@ -1,8 +1,8 @@
 export interface SocialMediaProofData {
   brand: string;
   natureOfBrand?: string;
-  posts: number;
-  reels: number;
+  posts: number | string;
+  reels: number | string;
   periodNote?: string;
 }
 

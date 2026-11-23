@@ -41,7 +41,7 @@ export const InteractiveAdSimulator: React.FC<InteractiveAdSimulatorProps> = ({
 
   // Live Google Sheet sync state (automatically synced from sheet in background)
   const [proofRows, setProofRows] = useState<CampaignProofData[]>(CAMPAIGN_PROOF_ROWS);
-  const [socialMediaRows] = useState<SocialMediaProofData[]>(SOCIAL_MEDIA_PROOF_ROWS);
+  const [socialMediaRows, setSocialMediaRows] = useState<SocialMediaProofData[]>(SOCIAL_MEDIA_PROOF_ROWS);
 
   const handleTableScroll = () => {
     if (!tableScrollRef.current) return;
@@ -102,6 +102,9 @@ export const InteractiveAdSimulator: React.FC<InteractiveAdSimulatorProps> = ({
       const result = await fetchCampaignProofRows();
       if (result.rows && result.rows.length > 0) {
         setProofRows(result.rows);
+      }
+      if (result.socialRows && result.socialRows.length > 0) {
+        setSocialMediaRows(result.socialRows);
       }
     } catch (e: any) {
       console.warn('Sync failed:', e);
