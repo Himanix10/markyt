@@ -1,0 +1,6 @@
+node_modules
+.git
+scratch
+raw-videos
+public/videos/*raw*.mp4
+public/videos/video edit dot and tales with new clips.mp4
