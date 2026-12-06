@@ -49,8 +49,17 @@ export const WebsiteServicesSection: React.FC<WebsiteServicesSectionProps> = ({
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [mobileViewMode, setMobileViewMode] = useState<'mobile' | 'desktop'>('mobile');
   const [isSectionInView, setIsSectionInView] = useState<boolean>(false);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
   const sectionRef = useRef<HTMLElement | null>(null);
   const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobileViewport(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -1068,11 +1077,17 @@ export const WebsiteServicesSection: React.FC<WebsiteServicesSectionProps> = ({
     <section 
       ref={sectionRef}
       id="website-services" 
-      className="pt-6 sm:pt-14 md:pt-16 pb-8 sm:pb-16 md:pb-20 bg-gradient-to-b from-[#DCF4E7] via-[#CEEEDC] to-[#DBF2E4] text-slate-900 relative overflow-hidden border-b border-slate-900/10 scroll-mt-[54px]"
+      className={`pt-6 sm:pt-14 md:pt-16 pb-8 sm:pb-16 md:pb-20 bg-gradient-to-b from-[#DCF4E7] via-[#CEEEDC] to-[#DBF2E4] text-slate-900 relative overflow-hidden border-b border-slate-900/10 scroll-mt-[54px] ${!isSectionInView ? 'websites-offscreen' : ''}`}
     >
-      {/* External Google Fonts for the 4 Distinct Websites & Continuous Seamless Scroll Keyframes */}
+      {/* Continuous Seamless Scroll Keyframes */}
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,400&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+        .websites-offscreen .animate-phone-float,
+        .websites-offscreen .animate-doodle-float-a,
+        .websites-offscreen .animate-doodle-float-b,
+        .websites-offscreen .animate-doodle-sparkle,
+        .websites-offscreen .animate-doodle-wiggle {
+          animation-play-state: paused !important;
+        }
 
         /* Continuous seamless scroll: from 0% to -50% because the site content is duplicated */
         @keyframes seamlessInfiniteBrowse {
@@ -1374,6 +1389,7 @@ export const WebsiteServicesSection: React.FC<WebsiteServicesSectionProps> = ({
             >
               {CARDS.map((card, cardIdx) => {
                 const isCardActive = cardIdx === currentIndex && isSectionInView && !isPaused;
+                const shouldRenderInterior = Math.abs(cardIdx - currentIndex) <= 1;
 
                 return (
                 <div 
@@ -1381,7 +1397,8 @@ export const WebsiteServicesSection: React.FC<WebsiteServicesSectionProps> = ({
                   className="w-full h-full shrink-0 p-2.5 sm:p-4 md:p-6 bg-[#D8EFE2] flex flex-col relative overflow-hidden"
                 >
                   
-                  {/* 1. DESKTOP SCREENS (>= md): The Exact Simultaneous Dual-Viewport Loved on Desktop */}
+                  {/* 1. DESKTOP SCREENS (>= md): Render only on desktop viewports & active/adjacent slides */}
+                  {!isMobileViewport && shouldRenderInterior && (
                   <div className="hidden md:flex w-full h-full relative">
                     {/* Desktop Browser-Frame Mockup */}
                     <div className="w-full h-full rounded-2xl bg-white border border-slate-900/15 shadow-md flex flex-col overflow-hidden relative">
@@ -1427,8 +1444,10 @@ export const WebsiteServicesSection: React.FC<WebsiteServicesSectionProps> = ({
                       </div>
                     </div>
                   </div>
+                  )}
 
-                  {/* 2. MOBILE SCREENS (< md): Zero Overlap, Spacious & Beautifully Proportioned */}
+                  {/* 2. MOBILE SCREENS (< md): Render only on mobile viewports & active/adjacent slides */}
+                  {isMobileViewport && shouldRenderInterior && (
                   <div className="flex md:hidden w-full h-full relative">
                     {mobileViewMode === 'mobile' ? (
                       /* Centered Smartphone Mockup with Dynamic Island and Seamless Scroll */
@@ -1484,6 +1503,7 @@ export const WebsiteServicesSection: React.FC<WebsiteServicesSectionProps> = ({
                       </div>
                     )}
                   </div>
+                  )}
 
                 </div>
               );

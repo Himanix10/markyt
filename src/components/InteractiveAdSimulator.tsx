@@ -38,6 +38,7 @@ export const InteractiveAdSimulator: React.FC<InteractiveAdSimulatorProps> = ({
   const [isVideoReady, setIsVideoReady] = useState<boolean>(false);
   const [isBuffering, setIsBuffering] = useState<boolean>(false);
   const [showScrollHint, setShowScrollHint] = useState<boolean>(true);
+  const [isInView, setIsInView] = useState<boolean>(false);
 
   // Live Google Sheet sync state (automatically synced from sheet in background)
   const [proofRows, setProofRows] = useState<CampaignProofData[]>(CAMPAIGN_PROOF_ROWS);
@@ -127,13 +128,14 @@ export const InteractiveAdSimulator: React.FC<InteractiveAdSimulatorProps> = ({
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
+          setIsInView(entry.isIntersecting);
           if (!entry.isIntersecting && videoRef.current && !videoRef.current.paused) {
             videoRef.current.pause();
             setIsPlaying(false);
           }
         });
       },
-      { threshold: 0.25 }
+      { threshold: 0.1 }
     );
 
     if (containerRef.current) {
@@ -215,18 +217,18 @@ export const InteractiveAdSimulator: React.FC<InteractiveAdSimulatorProps> = ({
 
   return (
     <div className="relative max-w-5xl mx-auto group/walkthrough">
-      {/* Outer Animated Multi-Color Glow Aura */}
+      {/* Outer Animated Multi-Color Glow Aura (Desktop / In-View only to avoid mobile GPU blur cost) */}
       <motion.div 
-        animate={{
+        animate={isInView ? {
           opacity: [0.55, 0.9, 0.55],
           scale: [0.99, 1.02, 0.99]
-        }}
-        transition={{
+        } : { opacity: 0.65, scale: 1 }}
+        transition={isInView ? {
           duration: 6,
           repeat: Infinity,
           ease: "easeInOut"
-        }}
-        className="absolute -inset-3 rounded-[38px] bg-gradient-to-r from-[#B8C1FA] via-[#FF3B14]/40 to-[#818CF8]/50 blur-2xl pointer-events-none -z-10"
+        } : { duration: 0.2 }}
+        className="hidden sm:block absolute -inset-3 rounded-[38px] bg-gradient-to-r from-[#B8C1FA] via-[#FF3B14]/40 to-[#818CF8]/50 blur-2xl pointer-events-none -z-10"
       />
 
       {/* Main Bright Vibrant Luxury Card */}
@@ -235,32 +237,32 @@ export const InteractiveAdSimulator: React.FC<InteractiveAdSimulatorProps> = ({
         className="relative bg-gradient-to-br from-[#B8C1FA] via-[#C8D1FD] to-[#FFD8CF] rounded-3xl border-2 border-white/95 shadow-[0_25px_60px_-15px_rgba(79,70,229,0.22),0_10px_25px_-5px_rgba(255,59,20,0.12)] overflow-hidden p-3.5 sm:p-6 lg:p-8 z-0"
       >
         {/* Animated Aurora Gradient Blobs & Subtle Dot Matrix Texture */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
+        <div className="hidden sm:block absolute inset-0 overflow-hidden pointer-events-none -z-10">
           <motion.div 
-            animate={{
+            animate={isInView ? {
               x: [0, 25, 0],
               y: [0, -15, 0],
               scale: [1, 1.15, 1],
-            }}
-            transition={{
+            } : { x: 0, y: 0, scale: 1 }}
+            transition={isInView ? {
               duration: 8,
               repeat: Infinity,
               ease: "easeInOut"
-            }}
+            } : { duration: 0.2 }}
             className="absolute -top-20 -left-20 w-80 h-80 rounded-full bg-gradient-to-br from-[#FFD8CF]/80 to-[#FF8C68]/50 blur-3xl opacity-75"
           />
           <motion.div 
-            animate={{
+            animate={isInView ? {
               x: [0, -25, 0],
               y: [0, 20, 0],
               scale: [1, 1.2, 1],
-            }}
-            transition={{
+            } : { x: 0, y: 0, scale: 1 }}
+            transition={isInView ? {
               duration: 10,
               repeat: Infinity,
               ease: "easeInOut",
               delay: 1
-            }}
+            } : { duration: 0.2 }}
             className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-gradient-to-tl from-[#B8C1FA]/90 via-[#818CF8]/40 to-transparent blur-3xl opacity-80"
           />
           <div 

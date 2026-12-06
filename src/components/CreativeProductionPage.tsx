@@ -38,6 +38,8 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
   // Video element refs mapped by index
   const videoRefs = useRef<{ [key: number]: HTMLVideoElement | null }>({});
   const stageRef = useRef<HTMLDivElement>(null);
+  const activeStudioIndexRef = useRef<number>(activeStudioIndex);
+  activeStudioIndexRef.current = activeStudioIndex;
   const [isStageInView, setIsStageInView] = useState<boolean>(false);
 
   // User gesture & playback intent tracking (starts paused so scrolling into view never creates chaos)
@@ -157,7 +159,7 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          const currentVideo = videoRefs.current[activeStudioIndex];
+          const currentVideo = videoRefs.current[activeStudioIndexRef.current];
           if (!entry.isIntersecting) {
             setIsStageInView(false);
             if (currentVideo) {
@@ -184,7 +186,7 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
     }
 
     const handleVisibilityChange = () => {
-      const currentVideo = videoRefs.current[activeStudioIndex];
+      const currentVideo = videoRefs.current[activeStudioIndexRef.current];
       if (document.hidden) {
         if (currentVideo && !currentVideo.paused) {
           currentVideo.pause();
@@ -202,7 +204,7 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
       observer.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [activeStudioIndex, playVideoSafely]);
+  }, [playVideoSafely]);
 
   // Handle switching active work
   const handleSelectWork = useCallback((newIndex: number) => {
@@ -588,8 +590,8 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
                       </div>
                     </>
                   ) : (
-                    /* Background Inactive Cards: Clean Frosted Glass Depth (No Captions) */
-                    <div className="absolute inset-0 z-20 bg-slate-950/30 hover:bg-slate-950/15 backdrop-blur-[2px] transition-all" />
+                    /* Background Inactive Cards: Clean Frosted Depth without costly 3D backdrop-blur */
+                    <div className="absolute inset-0 z-20 bg-slate-950/35 hover:bg-slate-950/20 transition-colors" />
                   )}
                 </div>
               );

@@ -58,6 +58,14 @@ export const RedTrailCursor: React.FC = () => {
     };
 
     let isInitialized = false;
+    let isLoopRunning = false;
+
+    const startLoop = () => {
+      if (!isLoopRunning && !document.hidden) {
+        isLoopRunning = true;
+        animFrameIdRef.current = requestAnimationFrame(render);
+      }
+    };
 
     // Track mouse movement
     const handleMouseMove = (e: MouseEvent) => {
@@ -87,10 +95,17 @@ export const RedTrailCursor: React.FC = () => {
         )
       );
       mouse.isHoveringInteractive = isInteractive;
+      startLoop();
     };
 
     const handleMouseLeave = () => {
       mouse.isVisible = false;
+      ctx.clearRect(0, 0, width, height);
+      isLoopRunning = false;
+      if (animFrameIdRef.current) {
+        cancelAnimationFrame(animFrameIdRef.current);
+        animFrameIdRef.current = null;
+      }
     };
 
     const handleMouseEnter = (e: MouseEvent) => {
@@ -98,11 +113,21 @@ export const RedTrailCursor: React.FC = () => {
       mouse.y = e.clientY;
       mouse.isVisible = true;
       mouse.lastMoved = performance.now();
+      startLoop();
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden && animFrameIdRef.current) {
+        cancelAnimationFrame(animFrameIdRef.current);
+        animFrameIdRef.current = null;
+        isLoopRunning = false;
+      }
     };
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave, { passive: true });
     document.addEventListener('mouseenter', handleMouseEnter, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     let headScale = 1;
     let targetHeadScale = 1;
@@ -234,18 +259,28 @@ export const RedTrailCursor: React.FC = () => {
         ctx.fill();
 
         ctx.restore();
+
+        // Pause RAF loop once trail has completely faded and pointer is stationary
+        if (tailActivityAlpha <= 0.01 && Math.abs(targetHeadScale - headScale) < 0.01) {
+          isLoopRunning = false;
+          animFrameIdRef.current = null;
+          return;
+        }
+      } else {
+        isLoopRunning = false;
+        animFrameIdRef.current = null;
+        return;
       }
 
       animFrameIdRef.current = requestAnimationFrame(render);
     };
-
-    animFrameIdRef.current = requestAnimationFrame(render);
 
     return () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (animFrameIdRef.current) {
         cancelAnimationFrame(animFrameIdRef.current);
       }

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 
 // Height percentages for the 10 growth bar columns
@@ -27,8 +27,24 @@ const HOLD_TIME = 6.2;
 const RESET_TIME = 6.8;
 
 export const TaglineHeroAnimation: React.FC = () => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [isInView, setIsInView] = useState<boolean>(true);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsInView(entries[0]?.isIntersecting ?? true);
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="relative w-full overflow-hidden select-none">
+    <div ref={containerRef} className="relative w-full overflow-hidden select-none">
       
       {/* 1. Subtle Data-Lab Blueprint Grid Background (Smooth feathered radial blend) */}
       <div 
@@ -64,6 +80,8 @@ export const TaglineHeroAnimation: React.FC = () => {
               1.0,
             ];
 
+            const lowScale = bar.lowHeight / bar.peakHeight;
+
             return (
               <motion.div
                 key={bar.id}
@@ -73,29 +91,30 @@ export const TaglineHeroAnimation: React.FC = () => {
                     : 'bg-gradient-to-t from-white/40 via-white/25 to-white/15 border-t border-x border-white/40'
                 }`}
                 style={{
-                  originY: 1,
-                  transform: 'translateZ(0)',
-                  willChange: 'height, opacity',
+                  height: `${bar.peakHeight}%`,
+                  transformOrigin: 'bottom',
+                  willChange: isInView ? 'transform, opacity' : 'auto',
                 }}
-                animate={{
-                  height: [
-                    `${bar.lowHeight}%`,
-                    `${bar.lowHeight}%`,
-                    `${bar.peakHeight}%`,
-                    `${bar.peakHeight}%`,
-                    `${bar.lowHeight}%`,
-                    `${bar.lowHeight}%`,
-                  ],
-                  opacity: bar.isAccent
-                    ? [0.75, 0.75, 1, 1, 0.75, 0.75]
-                    : [0.75, 0.75, 0.95, 0.95, 0.75, 0.75],
-                }}
-                transition={{
-                  duration: CYCLE_DURATION,
-                  repeat: Infinity,
-                  times: times,
-                  ease: [0.34, 1.3, 0.64, 1], // Natural energetic pop ease
-                }}
+                animate={
+                  isInView
+                    ? {
+                        scaleY: [lowScale, lowScale, 1, 1, lowScale, lowScale],
+                        opacity: bar.isAccent
+                          ? [0.75, 0.75, 1, 1, 0.75, 0.75]
+                          : [0.75, 0.75, 0.95, 0.95, 0.75, 0.75],
+                      }
+                    : { scaleY: 1, opacity: bar.isAccent ? 1 : 0.95 }
+                }
+                transition={
+                  isInView
+                    ? {
+                        duration: CYCLE_DURATION,
+                        repeat: Infinity,
+                        times: times,
+                        ease: [0.34, 1.3, 0.64, 1],
+                      }
+                    : { duration: 0.2 }
+                }
               />
             );
           })}
@@ -104,22 +123,34 @@ export const TaglineHeroAnimation: React.FC = () => {
         {/* Baseline Track directly under the bars with the sweeping Orange Runner Bar */}
         <div className="relative h-[3px] sm:h-[3.5px] w-full rounded-full bg-slate-900/20 overflow-hidden mt-0.5">
           <motion.div
-            className="h-full bg-[#FF4518] shadow-[0_0_14px_rgba(255,69,24,1)] rounded-full relative"
-            animate={{
-              width: ['0%', '100%', '100%', '0%', '0%'],
+            className="h-full w-full bg-[#FF4518] shadow-[0_0_14px_rgba(255,69,24,1)] rounded-full relative"
+            style={{
+              transformOrigin: 'left center',
+              willChange: isInView ? 'transform' : 'auto',
             }}
-            transition={{
-              duration: CYCLE_DURATION,
-              repeat: Infinity,
-              times: [
-                0,
-                SWEEP_DURATION / CYCLE_DURATION,
-                HOLD_TIME / CYCLE_DURATION,
-                RESET_TIME / CYCLE_DURATION,
-                1.0,
-              ],
-              ease: 'linear',
-            }}
+            animate={
+              isInView
+                ? {
+                    scaleX: [0, 1, 1, 0, 0],
+                  }
+                : { scaleX: 1 }
+            }
+            transition={
+              isInView
+                ? {
+                    duration: CYCLE_DURATION,
+                    repeat: Infinity,
+                    times: [
+                      0,
+                      SWEEP_DURATION / CYCLE_DURATION,
+                      HOLD_TIME / CYCLE_DURATION,
+                      RESET_TIME / CYCLE_DURATION,
+                      1.0,
+                    ],
+                    ease: 'linear',
+                  }
+                : { duration: 0.2 }
+            }
           >
             {/* Glowing leading tip on the orange runner bar */}
             <span className="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#FF4518] pointer-events-none" />
@@ -139,15 +170,23 @@ export const TaglineHeroAnimation: React.FC = () => {
               transform: 'translateZ(0)',
               willChange: 'transform, opacity',
             }}
-            animate={{
-              scale: [0.93, 1.07, 0.93],
-              opacity: [0.45, 0.75, 0.45],
-            }}
-            transition={{
-              duration: 3.6,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
+            animate={
+              isInView
+                ? {
+                    scale: [0.93, 1.07, 0.93],
+                    opacity: [0.45, 0.75, 0.45],
+                  }
+                : { scale: 1, opacity: 0.55 }
+            }
+            transition={
+              isInView
+                ? {
+                    duration: 3.6,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }
+                : { duration: 0.2 }
+            }
           />
 
           {/* Ring 2 (Middle Radar Ring) */}
@@ -157,18 +196,26 @@ export const TaglineHeroAnimation: React.FC = () => {
               width: 'clamp(420px, 58vw, 680px)', 
               height: 'clamp(420px, 58vw, 680px)',
               transform: 'translateZ(0)',
-              willChange: 'transform, opacity',
+              willChange: isInView ? 'transform, opacity' : 'auto',
             }}
-            animate={{
-              scale: [0.95, 1.05, 0.95],
-              opacity: [0.35, 0.60, 0.35],
-            }}
-            transition={{
-              duration: 4.0,
-              repeat: Infinity,
-              ease: 'easeInOut',
-              delay: 0.35,
-            }}
+            animate={
+              isInView
+                ? {
+                    scale: [0.95, 1.05, 0.95],
+                    opacity: [0.35, 0.60, 0.35],
+                  }
+                : { scale: 1, opacity: 0.45 }
+            }
+            transition={
+              isInView
+                ? {
+                    duration: 4.0,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                    delay: 0.35,
+                  }
+                : { duration: 0.2 }
+            }
           />
 
           {/* Ring 3 (Outer Radar Ring) */}
@@ -178,18 +225,26 @@ export const TaglineHeroAnimation: React.FC = () => {
               width: 'clamp(680px, 86vw, 1060px)', 
               height: 'clamp(680px, 86vw, 1060px)',
               transform: 'translateZ(0)',
-              willChange: 'transform, opacity',
+              willChange: isInView ? 'transform, opacity' : 'auto',
             }}
-            animate={{
-              scale: [0.97, 1.04, 0.97],
-              opacity: [0.22, 0.45, 0.22],
-            }}
-            transition={{
-              duration: 4.4,
-              repeat: Infinity,
-              ease: 'easeInOut',
-              delay: 0.7,
-            }}
+            animate={
+              isInView
+                ? {
+                    scale: [0.97, 1.04, 0.97],
+                    opacity: [0.22, 0.45, 0.22],
+                  }
+                : { scale: 1, opacity: 0.3 }
+            }
+            transition={
+              isInView
+                ? {
+                    duration: 4.4,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                    delay: 0.7,
+                  }
+                : { duration: 0.2 }
+            }
           />
         </div>
       </div>

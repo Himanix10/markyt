@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { 
   X,
@@ -18,8 +18,23 @@ interface ServicesSectionProps {
 }
 
 export const ServicesSection: React.FC<ServicesSectionProps> = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [isInView, setIsInView] = useState<boolean>(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => setIsInView(entries[0]?.isIntersecting ?? false),
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section 
+      ref={sectionRef}
       id="creatives" 
       className="py-14 sm:py-20 md:py-24 bg-gradient-to-b from-[#FFF5EC] via-[#FDF0F6] to-[#EEFAF7] text-slate-900 relative overflow-hidden border-t border-slate-900/10 scroll-mt-[54px] select-none cursor-default"
     >
@@ -215,9 +230,9 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
               {/* 3D Dual-Tone Horseshoe Magnet with Soft Hover Float */}
               <motion.div
-                animate={{ y: [0, -6, 0], rotate: [-8, -6, -8] }}
-                transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
-                className="relative select-none filter drop-shadow-[0_24px_38px_rgba(15,23,42,0.22)]"
+                animate={isInView ? { y: [0, -6, 0], rotate: [-8, -6, -8] } : { y: 0, rotate: -8 }}
+                transition={isInView ? { duration: 4.8, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
+                className="relative select-none sm:drop-shadow-[0_24px_38px_rgba(15,23,42,0.22)]"
               >
                 <svg className="w-[185px] sm:w-[215px] md:w-[230px] h-[185px] sm:h-[215px] md:h-[230px]" viewBox="0 0 240 240" fill="none">
                   <defs>
@@ -317,8 +332,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
               {/* --- 9 Floating Engagement Badges (Matching Reference) --- */}
               {/* 1. Top-Left: Red Heart */}
               <motion.div 
-                animate={{ y: [0, -3.5, 0] }} 
-                transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }} 
+                animate={isInView ? { y: [0, -3.5, 0] } : { y: 0 }} 
+                transition={isInView ? { duration: 3.2, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }} 
                 className="absolute top-6 left-11 sm:left-14 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white shadow-[0_4px_14px_rgba(0,0,0,0.12)] border border-slate-100 flex items-center justify-center text-rose-500 pointer-events-none"
               >
                 <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-rose-500" />
@@ -326,8 +341,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
               {/* 2. Top-Center: Orange Bookmark */}
               <motion.div 
-                animate={{ y: [0, -4.5, 0] }} 
-                transition={{ duration: 4.1, repeat: Infinity, ease: 'easeInOut' }} 
+                animate={isInView ? { y: [0, -4.5, 0] } : { y: 0 }} 
+                transition={isInView ? { duration: 4.1, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }} 
                 className="absolute -top-1 left-1/2 -translate-x-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white shadow-[0_4px_14px_rgba(0,0,0,0.12)] border border-slate-100 flex items-center justify-center text-[#FF5722] pointer-events-none"
               >
                 <Bookmark className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-[#FF5722]" />
@@ -335,8 +350,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
               {/* 3. Top-Right: Teal Chat Bubble */}
               <motion.div 
-                animate={{ y: [0, 3.5, 0] }} 
-                transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }} 
+                animate={isInView ? { y: [0, 3.5, 0] } : { y: 0 }} 
+                transition={isInView ? { duration: 3.6, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }} 
                 className="absolute top-8 right-11 sm:right-14 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white shadow-[0_4px_14px_rgba(0,0,0,0.12)] border border-slate-100 flex items-center justify-center text-[#00A887] pointer-events-none"
               >
                 <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-[#00A887]" />
@@ -344,8 +359,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
               {/* 4. Mid-Left: Rose Heart */}
               <motion.div 
-                animate={{ y: [0, -3, 0] }} 
-                transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }} 
+                animate={isInView ? { y: [0, -3, 0] } : { y: 0 }} 
+                transition={isInView ? { duration: 3.8, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }} 
                 className="absolute top-26 left-3 sm:left-6 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white shadow-[0_4px_12px_rgba(0,0,0,0.10)] border border-slate-100 flex items-center justify-center text-rose-400 pointer-events-none"
               >
                 <Heart className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-rose-400" />
@@ -353,8 +368,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
               {/* 5. Mid-Right: Purple Chat Bubble */}
               <motion.div 
-                animate={{ y: [0, -3.5, 0] }} 
-                transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }} 
+                animate={isInView ? { y: [0, -3.5, 0] } : { y: 0 }} 
+                transition={isInView ? { duration: 4.5, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }} 
                 className="absolute top-28 right-3 sm:right-6 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white shadow-[0_4px_14px_rgba(0,0,0,0.12)] border border-slate-100 flex items-center justify-center text-purple-600 pointer-events-none"
               >
                 <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-purple-600" />
@@ -362,8 +377,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
               {/* 6. Lower-Left: Emerald User+ */}
               <motion.div 
-                animate={{ y: [0, 2.5, 0] }} 
-                transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }} 
+                animate={isInView ? { y: [0, 2.5, 0] } : { y: 0 }} 
+                transition={isInView ? { duration: 3.5, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }} 
                 className="absolute bottom-14 left-7 sm:left-9 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white shadow-[0_4px_14px_rgba(0,0,0,0.12)] border border-slate-100 flex items-center justify-center text-[#00A887] pointer-events-none"
               >
                 <UserPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
@@ -371,8 +386,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
               {/* 7. Lower-Right: Indigo Share */}
               <motion.div 
-                animate={{ y: [0, -2.5, 0] }} 
-                transition={{ duration: 3.9, repeat: Infinity, ease: 'easeInOut' }} 
+                animate={isInView ? { y: [0, -2.5, 0] } : { y: 0 }} 
+                transition={isInView ? { duration: 3.9, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }} 
                 className="absolute bottom-16 right-7 sm:right-9 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white shadow-[0_4px_14px_rgba(0,0,0,0.12)] border border-slate-100 flex items-center justify-center text-indigo-600 pointer-events-none"
               >
                 <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
@@ -380,8 +395,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
               {/* 8. Bottom-Center: Amber Bell */}
               <motion.div 
-                animate={{ y: [0, 3, 0] }} 
-                transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }} 
+                animate={isInView ? { y: [0, 3, 0] } : { y: 0 }} 
+                transition={isInView ? { duration: 4.2, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }} 
                 className="absolute bottom-1 left-1/2 -translate-x-6 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white shadow-[0_4px_14px_rgba(0,0,0,0.12)] border border-slate-100 flex items-center justify-center text-amber-500 pointer-events-none"
               >
                 <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-amber-500" />
@@ -389,8 +404,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
               {/* 9. Bottom-Right: Amber Star */}
               <motion.div 
-                animate={{ y: [0, -2.5, 0] }} 
-                transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }} 
+                animate={isInView ? { y: [0, -2.5, 0] } : { y: 0 }} 
+                transition={isInView ? { duration: 3.4, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }} 
                 className="absolute bottom-3 right-16 sm:right-20 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white shadow-[0_4px_12px_rgba(0,0,0,0.10)] border border-slate-100 flex items-center justify-center text-amber-400 pointer-events-none"
               >
                 <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-amber-400" />
@@ -401,8 +416,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
             {/* --- 3. Clean Platform Badges Around Phone --- */}
             {/* Top-Left: "✖" Dark Circle */}
             <motion.div 
-              animate={{ y: [0, -2, 0] }}
-              transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
+              animate={isInView ? { y: [0, -2, 0] } : { y: 0 }}
+              transition={isInView ? { duration: 3.5, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
               className="absolute top-2 left-20 sm:left-24 z-30 w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center shadow-lg border border-slate-700/60"
             >
               <X className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -410,8 +425,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
             {/* Top-Left: "Budget-friendly" Pill */}
             <motion.div 
-              animate={{ y: [0, -3, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+              animate={isInView ? { y: [0, -3, 0] } : { y: 0 }}
+              transition={isInView ? { duration: 4, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
               className="absolute top-14 left-8 sm:left-12 z-30 px-3 py-1 rounded-full bg-[#FDE08B] text-[#7A5300] text-[10px] sm:text-[11px] font-bold shadow-md border border-[#F5D065]"
             >
               Budget-friendly
@@ -419,8 +434,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
             {/* Top-Right: YouTube Icon Badge */}
             <motion.div 
-              animate={{ y: [0, -2, 0] }}
-              transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+              animate={isInView ? { y: [0, -2, 0] } : { y: 0 }}
+              transition={isInView ? { duration: 3.8, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
               className="absolute top-4 right-20 sm:right-24 z-30 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FF0000] flex items-center justify-center shadow-lg text-white"
             >
               <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-white">
@@ -430,8 +445,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
             {/* Mid-Right: Snapchat Icon Badge */}
             <motion.div 
-              animate={{ y: [0, -3, 0] }}
-              transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
+              animate={isInView ? { y: [0, -3, 0] } : { y: 0 }}
+              transition={isInView ? { duration: 4.4, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
               className="absolute top-36 right-3 sm:right-6 z-30 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FFFC00] border border-amber-300 flex items-center justify-center shadow-lg"
               title="Snapchat"
             >
@@ -442,8 +457,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
             {/* Lower-Right: Instagram Icon Badge */}
             <motion.div 
-              animate={{ y: [0, 2, 0] }}
-              transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+              animate={isInView ? { y: [0, 2, 0] } : { y: 0 }}
+              transition={isInView ? { duration: 3.6, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
               className="absolute bottom-24 sm:bottom-28 right-5 sm:right-8 z-30 w-8 h-8 rounded-xl bg-gradient-to-tr from-[#FFDC80] via-[#FD1D1D] to-[#833AB4] flex items-center justify-center shadow-lg text-white"
             >
               <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white">
@@ -453,8 +468,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
             {/* Bottom-Right: Facebook Icon Badge */}
             <motion.div 
-              animate={{ y: [0, -2, 0] }}
-              transition={{ duration: 4.1, repeat: Infinity, ease: 'easeInOut' }}
+              animate={isInView ? { y: [0, -2, 0] } : { y: 0 }}
+              transition={isInView ? { duration: 4.1, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
               className="absolute bottom-6 right-16 sm:right-20 z-30 w-7 h-7 rounded-full bg-[#1877F2] flex items-center justify-center shadow-lg text-white"
             >
               <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-white">
@@ -464,8 +479,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
             {/* Direct Bottom: LinkedIn Icon Badge (Centered right under phone) */}
             <motion.div 
-              animate={{ y: [0, 2, 0] }}
-              transition={{ duration: 3.7, repeat: Infinity, ease: 'easeInOut' }}
+              animate={isInView ? { y: [0, 2, 0] } : { y: 0 }}
+              transition={isInView ? { duration: 3.7, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
               className="absolute bottom-0 left-1/2 -translate-x-1/2 z-30 w-7 h-7 rounded-lg bg-[#0A66C2] flex items-center justify-center shadow-lg text-white"
             >
               <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-white">

@@ -70,7 +70,7 @@ export const WhoWeAre: React.FC<WhoWeAreProps> = ({
                 <div className="relative w-full h-full flex items-center justify-center z-10">
 
                   {/* Left Lens: Creative Production (Liquid Slate-Icy Tinted Glass) */}
-                  <div className="absolute left-0 w-44 h-44 sm:w-52 sm:h-52 md:w-56 md:h-56 rounded-full backdrop-blur-xl backdrop-saturate-150 bg-gradient-to-br from-[#8E9AAF]/40 via-[#7D8B9D]/30 to-[#6C7A8C]/25 mix-blend-multiply border border-white/80 shadow-[inset_0_2px_3px_rgba(255,255,255,0.85),inset_0_-2px_4px_rgba(0,0,0,0.08),0_8px_24px_-4px_rgba(15,23,42,0.12)] flex items-center justify-start pl-5 sm:pl-7 pr-16 text-left overflow-hidden">
+                  <div className="absolute left-0 w-44 h-44 sm:w-52 sm:h-52 md:w-56 md:h-56 rounded-full backdrop-blur-md sm:backdrop-blur-lg bg-gradient-to-br from-[#8E9AAF]/42 via-[#7D8B9D]/32 to-[#6C7A8C]/25 mix-blend-multiply border border-white/80 shadow-[inset_0_2px_3px_rgba(255,255,255,0.85),inset_0_-2px_4px_rgba(0,0,0,0.08),0_8px_24px_-4px_rgba(15,23,42,0.12)] flex items-center justify-start pl-5 sm:pl-7 pr-16 text-left overflow-hidden">
                     {/* Glossy liquid glass specular crescent highlight */}
                     <div
                       className="absolute inset-x-2 top-1.5 h-1/2 rounded-t-full bg-gradient-to-b from-white/40 via-white/10 to-transparent pointer-events-none"
@@ -82,7 +82,7 @@ export const WhoWeAre: React.FC<WhoWeAreProps> = ({
                   </div>
 
                   {/* Right Lens: Marketing (Liquid Coral-Peach Tinted Glass) */}
-                  <div className="absolute right-0 w-44 h-44 sm:w-52 sm:h-52 md:w-56 md:h-56 rounded-full backdrop-blur-xl backdrop-saturate-150 bg-gradient-to-br from-[#FF5A36]/40 via-[#E4441F]/32 to-[#C25E47]/28 mix-blend-multiply border border-white/80 shadow-[inset_0_2px_3px_rgba(255,255,255,0.85),inset_0_-2px_4px_rgba(0,0,0,0.08),0_8px_24px_-4px_rgba(15,23,42,0.12)] flex items-center justify-end pr-5 sm:pr-7 pl-16 text-right overflow-hidden">
+                  <div className="absolute right-0 w-44 h-44 sm:w-52 sm:h-52 md:w-56 md:h-56 rounded-full backdrop-blur-md sm:backdrop-blur-lg bg-gradient-to-br from-[#FF5A36]/42 via-[#E4441F]/34 to-[#C25E47]/28 mix-blend-multiply border border-white/80 shadow-[inset_0_2px_3px_rgba(255,255,255,0.85),inset_0_-2px_4px_rgba(0,0,0,0.08),0_8px_24px_-4px_rgba(15,23,42,0.12)] flex items-center justify-end pr-5 sm:pr-7 pl-16 text-right overflow-hidden">
                     {/* Glossy liquid glass specular crescent highlight */}
                     <div
                       className="absolute inset-x-2 top-1.5 h-1/2 rounded-t-full bg-gradient-to-b from-white/40 via-white/10 to-transparent pointer-events-none"
@@ -98,6 +98,7 @@ export const WhoWeAre: React.FC<WhoWeAreProps> = ({
                     <img
                       src={markytLogo}
                       alt="markyt"
+                      decoding="async"
                       className="h-6 sm:h-7 md:h-8 w-auto object-contain pointer-events-none select-none"
                     />
                   </div>

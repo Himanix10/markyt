@@ -81,10 +81,12 @@ export const MDoodleMarquee: React.FC<{
   bgColor?: string;
   textColor?: string;
   className?: string;
+  paused?: boolean;
 }> = ({
   bgColor = "bg-transparent",
   textColor = "text-black",
   className = "",
+  paused = false,
 }) => {
     const doodleKeys = Object.keys(MDoodleIcons) as Array<keyof typeof MDoodleIcons>;
     // Repeat doodle set so each track is ultra-wide (>3500px), eliminating any gaps on any screen
@@ -92,7 +94,7 @@ export const MDoodleMarquee: React.FC<{
 
     const renderDoodleTrack = (ariaHidden: boolean = false) => (
       <div
-        className="flex items-center shrink-0 gap-8 sm:gap-10 pr-8 sm:pr-10 animate-doodle-marquee"
+        className={`flex items-center shrink-0 gap-8 sm:gap-10 pr-8 sm:pr-10 animate-doodle-marquee ${paused ? 'banner-paused' : ''}`}
         aria-hidden={ariaHidden ? "true" : undefined}
       >
         {trackItems.map((key, idx) => {

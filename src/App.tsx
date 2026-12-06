@@ -3,18 +3,29 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { WhoWeAre } from './components/WhoWeAre';
 import { HowMarkytWorks } from './components/HowMarkytWorks';
-import { ServicesSection } from './components/ServicesSection';
-import { Footer } from './components/Footer';
-import { CreativeProductionPage } from './components/CreativeProductionPage';
-import { CreativeArtStylesSection } from './components/CreativeArtStylesSection';
-import { WebsiteServicesSection } from './components/WebsiteServicesSection';
 import { RedTrailCursor } from './components/RedTrailCursor';
 import { scrollToSection } from './utils/scrollHelper';
+
+const ServicesSection = lazy(() =>
+  import('./components/ServicesSection').then((m) => ({ default: m.ServicesSection }))
+);
+const CreativeProductionPage = lazy(() =>
+  import('./components/CreativeProductionPage').then((m) => ({ default: m.CreativeProductionPage }))
+);
+const CreativeArtStylesSection = lazy(() =>
+  import('./components/CreativeArtStylesSection').then((m) => ({ default: m.CreativeArtStylesSection }))
+);
+const WebsiteServicesSection = lazy(() =>
+  import('./components/WebsiteServicesSection').then((m) => ({ default: m.WebsiteServicesSection }))
+);
+const Footer = lazy(() =>
+  import('./components/Footer').then((m) => ({ default: m.Footer }))
+);
 
 export default function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -74,33 +85,36 @@ export default function App() {
         <HowMarkytWorks onOpenQuestionnaire={scrollToContact} />
 
         {/* 8. Growth Stack & Capabilities */}
-        <ServicesSection 
-          onNavigateToCreatives={scrollToCreatives} 
-          onOpenQuestionnaire={scrollToContact} 
-        />
+        <Suspense fallback={<div className="min-h-[400px]" aria-hidden="true" />}>
+          <ServicesSection 
+            onNavigateToCreatives={scrollToCreatives} 
+            onOpenQuestionnaire={scrollToContact} 
+          />
 
+          {/* 9. Our Creatives & High-Converting Video Production */}
+          <CreativeProductionPage
+            onOpenQuestionnaire={scrollToContact}
+          />
 
-        {/* 9. Our Creatives & High-Converting Video Production */}
-        <CreativeProductionPage
-          onOpenQuestionnaire={scrollToContact}
-        />
+          {/* 10. If You're Just Here for the Creative - Art Styles Lookbook */}
+          <CreativeArtStylesSection
+            onOpenQuestionnaire={scrollToContact}
+          />
 
-        {/* 10. If You're Just Here for the Creative - Art Styles Lookbook */}
-        <CreativeArtStylesSection
-          onOpenQuestionnaire={scrollToContact}
-        />
-
-        {/* 11. Bespoke Website Development & High-Converting Storefronts */}
-        <WebsiteServicesSection
-          onOpenQuestionnaire={scrollToContact}
-        />
+          {/* 11. Bespoke Website Development & High-Converting Storefronts */}
+          <WebsiteServicesSection
+            onOpenQuestionnaire={scrollToContact}
+          />
+        </Suspense>
       </main>
 
       {/* 15. Footer */}
-      <Footer 
-        onOpenQuestionnaire={scrollToContact}
-        onNavigateToCreatives={scrollToCreatives}
-      />
+      <Suspense fallback={null}>
+        <Footer 
+          onOpenQuestionnaire={scrollToContact}
+          onNavigateToCreatives={scrollToCreatives}
+        />
+      </Suspense>
     </div>
   );
 }

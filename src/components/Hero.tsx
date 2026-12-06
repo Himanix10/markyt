@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MDoodleMarquee } from './MDoodleMarquee';
 import { TaglineHeroAnimation } from './TaglineHeroAnimation';
 
@@ -9,14 +9,29 @@ interface HeroProps {
 }
 
 export const Hero: React.FC<HeroProps> = () => {
+  const heroRef = useRef<HTMLElement | null>(null);
+  const [isInView, setIsInView] = useState<boolean>(true);
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => setIsInView(entries[0]?.isIntersecting ?? true),
+      { threshold: 0.02 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section 
+      ref={heroRef}
       id="hero-section" 
       className="relative overflow-hidden bg-gradient-to-b from-[#D6D5F5] via-[#C8CEF8] to-[#B8C1FA] text-slate-900 select-none cursor-default"
     >
       {/* 1. Animated Artistic "M" Doodle Marquee Banner across the top */}
       <div className="bg-[#ACB7F6]">
-        <MDoodleMarquee textColor="text-slate-950" className="py-2 sm:py-2.5" />
+        <MDoodleMarquee textColor="text-slate-950" className="py-2 sm:py-2.5" paused={!isInView} />
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-6 sm:pt-8 sm:pb-9 md:pt-10 md:pb-11 relative z-10 flex flex-col items-center justify-center text-center">

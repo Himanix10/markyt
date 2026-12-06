@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { FUNNEL_STAGES } from '../data/content';
 import { SectionContactBar } from './SectionContactBar';
@@ -78,6 +78,20 @@ const STAGE_CONFIGS: Record<string, {
 };
 
 export const HowMarkytWorks: React.FC<HowMarkytWorksProps> = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [isInView, setIsInView] = useState<boolean>(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => setIsInView(entries[0]?.isIntersecting ?? false),
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const getStageIcon = (iconName: string, className = "w-4 h-4") => {
     switch (iconName) {
       case 'Compass':
@@ -96,24 +110,24 @@ export const HowMarkytWorks: React.FC<HowMarkytWorksProps> = () => {
   };
 
   return (
-    <section id="philosophy" className="relative pt-6 pb-8 sm:pt-12 sm:pb-18 md:pt-16 md:pb-24 bg-[#BEE4F8] text-slate-950 overflow-hidden border-b border-slate-950/10 scroll-mt-[54px]">
+    <section ref={sectionRef} id="philosophy" className="relative pt-6 pb-8 sm:pt-12 sm:pb-18 md:pt-16 md:pb-24 bg-[#BEE4F8] text-slate-950 overflow-hidden border-b border-slate-950/10 scroll-mt-[54px]">
       
 
       {/* Floating iOS Liquid Glass Ambient Bubbles */}
       <motion.div 
-        animate={{ y: [0, -16, 0], x: [0, 8, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-10 left-8 w-44 h-44 rounded-full bg-white/35 backdrop-blur-2xl border border-white/60 shadow-[inset_0_2px_4px_rgba(255,255,255,0.9),0_12px_32px_rgba(0,0,0,0.04)] pointer-events-none hidden md:block" 
+        animate={isInView ? { y: [0, -16, 0], x: [0, 8, 0] } : { y: 0, x: 0 }}
+        transition={isInView ? { duration: 6, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
+        className="absolute top-10 left-8 w-44 h-44 rounded-full bg-white/35 backdrop-blur-md border border-white/60 shadow-[inset_0_2px_4px_rgba(255,255,255,0.9),0_12px_32px_rgba(0,0,0,0.04)] pointer-events-none hidden md:block" 
       />
       <motion.div 
-        animate={{ y: [0, 16, 0], x: [0, -10, 0] }}
-        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-        className="absolute bottom-12 right-10 w-56 h-56 rounded-full bg-gradient-to-tr from-purple-300/30 via-pink-200/20 to-white/45 backdrop-blur-2xl border border-white/60 shadow-[inset_0_2px_4px_rgba(255,255,255,0.9),0_12px_32px_rgba(0,0,0,0.05)] pointer-events-none hidden md:block" 
+        animate={isInView ? { y: [0, 16, 0], x: [0, -10, 0] } : { y: 0, x: 0 }}
+        transition={isInView ? { duration: 7, repeat: Infinity, ease: 'easeInOut', delay: 1 } : { duration: 0.2 }}
+        className="absolute bottom-12 right-10 w-56 h-56 rounded-full bg-gradient-to-tr from-purple-300/30 via-pink-200/20 to-white/45 backdrop-blur-md border border-white/60 shadow-[inset_0_2px_4px_rgba(255,255,255,0.9),0_12px_32px_rgba(0,0,0,0.05)] pointer-events-none hidden md:block" 
       />
 
       {/* Soft Ambient Background Glows */}
-      <div className="absolute top-10 right-10 w-80 h-80 bg-blue-300/30 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 left-10 w-80 h-80 bg-sky-200/40 rounded-full blur-3xl pointer-events-none" />
+      <div className="hidden sm:block absolute top-10 right-10 w-80 h-80 bg-blue-300/30 rounded-full blur-3xl pointer-events-none" />
+      <div className="hidden sm:block absolute bottom-10 left-10 w-80 h-80 bg-sky-200/40 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
@@ -134,7 +148,7 @@ export const HowMarkytWorks: React.FC<HowMarkytWorksProps> = () => {
         </div>
 
         {/* 5-Stage Customer Journey Funnel Container - Authentic iOS Liquid Glass */}
-        <div className="bg-white/65 hover:bg-white/75 backdrop-blur-2xl backdrop-saturate-150 border border-white/90 rounded-[28px] sm:rounded-[32px] p-3.5 sm:p-8 lg:p-10 shadow-[inset_0_1.5px_2px_rgba(255,255,255,1),0_20px_50px_rgba(0,0,0,0.06)] relative overflow-hidden transition-all duration-500">
+        <div className="bg-white/85 md:bg-white/75 md:hover:bg-white/80 md:backdrop-blur-md border border-white/90 rounded-[28px] sm:rounded-[32px] p-3.5 sm:p-8 lg:p-10 shadow-[inset_0_1.5px_2px_rgba(255,255,255,1),0_20px_50px_rgba(0,0,0,0.06)] relative overflow-hidden transition-colors duration-300">
           
           {/* Top Control Bar with Fun Typography and Glass Pills */}
           <div className="flex flex-wrap items-center justify-between gap-4 pb-3.5 sm:pb-5 border-b border-slate-900/10 mb-4 sm:mb-6">
