@@ -15,7 +15,8 @@ import {
   Video,
   Users,
   Instagram,
-  Globe
+  Globe,
+  Mic
 } from 'lucide-react';
 import { MARKYT_CONTACT } from '../data/content';
 import headerLogo from '../assets/images/markyt_header_logo_trimmed.png';
@@ -77,6 +78,14 @@ export const Header: React.FC<HeaderProps> = ({
       desc: 'Full-service social media management, organic growth & post creation',
     },
     {
+      name: 'Personal Branding',
+      href: '#personal-branding',
+      id: 'personal-branding',
+      icon: Mic,
+      badge: null,
+      desc: 'Founder & executive authority positioning across Reels, Shorts & LinkedIn',
+    },
+    {
       name: 'Websites',
       href: '#website-services',
       id: 'website-services',
@@ -132,6 +141,7 @@ export const Header: React.FC<HeaderProps> = ({
       const focalLine = headerHeight + 100; // Focal reading line below header
 
       const websiteEl = document.getElementById('website-services');
+      const personalBrandingEl = document.getElementById('personal-branding');
       const socialMediaEl = document.getElementById('social-media');
       const creativesEl = document.getElementById('creatives');
 
@@ -141,7 +151,12 @@ export const Header: React.FC<HeaderProps> = ({
         return 'website-services';
       }
 
-      // B. Social Media Management
+      // B. Personal Branding
+      if (personalBrandingEl && personalBrandingEl.getBoundingClientRect().top <= focalLine) {
+        return 'personal-branding';
+      }
+
+      // C. Social Media Management
       if (socialMediaEl && socialMediaEl.getBoundingClientRect().top <= focalLine) {
         return 'social-media';
       }
@@ -195,7 +210,7 @@ export const Header: React.FC<HeaderProps> = ({
     }
 
     const targetId = href.replace('#', '');
-    if (['who-we-are', 'creatives', 'social-media', 'website-services', 'get-in-touch'].includes(targetId)) {
+    if (['who-we-are', 'creatives', 'social-media', 'personal-branding', 'website-services', 'get-in-touch'].includes(targetId)) {
       setActiveSection(targetId);
     }
 
@@ -228,13 +243,13 @@ export const Header: React.FC<HeaderProps> = ({
           }`}
       >
 
-        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 xl:gap-3">
+        <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 flex items-center justify-between gap-4 xl:gap-8">
 
           {/* Bold Brand Identity with Transparent PNG Logo */}
           <a
             href="#"
             onClick={handleLogoClick}
-            className="flex items-center group shrink-0 select-none py-1"
+            className="flex items-center group shrink-0 select-none"
             aria-label="MARKYT Home"
           >
             <img
@@ -244,19 +259,19 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               alt="MARKYT"
               referrerPolicy="no-referrer"
-              className="h-7 sm:h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+              className="h-7 sm:h-8 xl:h-9 w-auto object-contain block transition-transform duration-300 group-hover:scale-105"
             />
           </a>
 
           {/* iPhone Liquid Glass Pill Bar: Floating dynamic island with optical gray-to-white sheen */}
-          <div className="relative hidden md:flex items-center shrink min-w-0">
+          <div className="relative hidden lg:flex items-center shrink min-w-0">
             {/* Ambient specular back-glow behind the pill to make glass caustic shine */}
             <div
               aria-hidden="true"
               className="absolute -inset-1 rounded-full bg-gradient-to-r from-slate-200/40 via-white/80 to-slate-200/40 blur-md pointer-events-none -z-10"
             />
 
-            <div className="flex items-center gap-0.5 xl:gap-1 bg-gradient-to-b from-white/95 via-white/70 to-slate-100/60 backdrop-blur-2xl px-1.5 xl:px-2 py-1 rounded-full border border-white/95 shadow-[0_8px_30px_rgba(0,0,0,0.06),inset_0_1px_2px_rgba(255,255,255,1),inset_0_-1px_1px_rgba(0,0,0,0.04)]">
+            <div className="flex items-center gap-0.5 lg:gap-1 xl:gap-1.5 bg-gradient-to-b from-white/95 via-white/70 to-slate-100/60 backdrop-blur-2xl p-1.5 rounded-full border border-white/95 shadow-[0_8px_30px_rgba(0,0,0,0.06),inset_0_1px_2px_rgba(255,255,255,1),inset_0_-1px_1px_rgba(0,0,0,0.04)]">
               {navLinks.map((link) => {
                 const Icon = link.icon;
                 const isActive = activeSection === link.id;
@@ -265,14 +280,17 @@ export const Header: React.FC<HeaderProps> = ({
                     key={link.name}
                     href={link.href}
                     onClick={(e) => handleLinkClick(e, link.href)}
-                    className={`relative flex items-center gap-1 xl:gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold transition-all duration-200 group shrink-0 select-none ${isActive
+                    className={`relative inline-flex items-center justify-center gap-1.5 xl:gap-2 px-2.5 lg:px-3 xl:px-4 py-2 rounded-full text-[11px] lg:text-[12px] xl:text-[13px] leading-none font-semibold transition-all duration-200 group shrink-0 select-none ${isActive
                         ? 'bg-slate-950 text-white font-bold shadow-md'
                         : 'text-slate-600 hover:text-slate-950 hover:bg-slate-200/60'
                       }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 transition-colors shrink-0 ${isActive ? 'text-[#FF3B14]' : 'text-slate-400 group-hover:text-slate-700'
-                      }`} />
-                    <span className="tracking-tight whitespace-nowrap">{link.name}</span>
+                    <Icon
+                      strokeWidth={2.1}
+                      className={`w-3.5 h-3.5 xl:w-[15px] xl:h-[15px] block transition-colors shrink-0 ${isActive ? 'text-[#FF3B14]' : 'text-slate-400 group-hover:text-slate-700'
+                      }`}
+                    />
+                    <span className="leading-none tracking-[-0.01em] whitespace-nowrap block">{link.name}</span>
                     {link.badge && (
                       <span className="text-[8px] font-mono font-bold uppercase px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300/40 leading-none tracking-tight">
                         {link.badge}
@@ -284,11 +302,11 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Mobile/Tablet Menu Button (Visible on screens < md where the pill bar collapses) */}
+          {/* Mobile/Tablet Menu Button (Visible on screens < lg where the pill bar collapses) */}
           <button
             id="header-menu-button"
             onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-slate-900 border border-slate-300 shadow-xs text-xs font-heading font-bold cursor-pointer shrink-0"
+            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-slate-900 border border-slate-300 shadow-xs text-xs font-heading font-bold cursor-pointer shrink-0"
             title="Open Navigation Menu"
             aria-label="Open Navigation Menu"
           >

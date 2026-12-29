@@ -4,8 +4,9 @@ import {
   Pause,
   ChevronLeft,
   ChevronRight,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import { VIDEO_PORTFOLIO_WORKS } from '../data/content';
 import { SectionContactBar } from './SectionContactBar';
 
@@ -17,6 +18,7 @@ interface CreativeProductionPageProps {
 export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () => {
   const [activeStudioIndex, setActiveStudioIndex] = useState<number>(0);
   const [isStudioPlaying, setIsStudioPlaying] = useState<boolean>(false);
+  const [isMutedState, setIsMutedState] = useState<boolean>(true);
 
   // Responsive window width tracking for 3D stage calculations
   const [windowWidth, setWindowWidth] = useState<number>(
@@ -37,30 +39,22 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
 
   // Video element refs mapped by index
   const videoRefs = useRef<{ [key: number]: HTMLVideoElement | null }>({});
+  const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const activeStudioIndexRef = useRef<number>(activeStudioIndex);
   activeStudioIndexRef.current = activeStudioIndex;
-  const [isStageInView, setIsStageInView] = useState<boolean>(false);
+  const [isStageInView, setIsStageInView] = useState<boolean>(true);
 
-  // User gesture & playback intent tracking (starts paused so scrolling into view never creates chaos)
+  // Playback & user audio intent tracking
   const hasUserInteracted = useRef<boolean>(false);
-  const isAudioActive = useRef<boolean>(false);
-  const userWantsPlaying = useRef<boolean>(false);
-  const hasUserInitiatedPlay = useRef<boolean>(false);
+  const userPausedRef = useRef<boolean>(false);
 
   const totalWorks = VIDEO_PORTFOLIO_WORKS.length;
 
-  // Global listener: unmute video if user has already explicitly initiated playing
+  // Global listener: unlock unmuted audio once user interacts anywhere
   useEffect(() => {
     const enableAudioOnGesture = () => {
       hasUserInteracted.current = true;
-      isAudioActive.current = true;
-      const currentVideo = videoRefs.current[activeStudioIndex];
-      if (currentVideo && isStageInView && hasUserInitiatedPlay.current && userWantsPlaying.current && currentVideo.muted) {
-        currentVideo.muted = false;
-        currentVideo.volume = 1.0;
-        currentVideo.play().catch(() => {});
-      }
     };
 
     window.addEventListener('pointerdown', enableAudioOnGesture, { passive: true });
@@ -72,118 +66,110 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
       window.removeEventListener('touchstart', enableAudioOnGesture);
       window.removeEventListener('click', enableAudioOnGesture);
     };
-  }, [activeStudioIndex, isStageInView]);
+  }, []);
 
-  // Auto-play the target video reliably with audio enabled
-  const playVideoSafely = useCallback((video: HTMLVideoElement | null) => {
-    if (!video) return;
-
-    // If user has stopped/paused the video, do NOT play
-    if (!userWantsPlaying.current) {
-      video.pause();
-      video.muted = true;
+  // Play target video cleanly (tries unmuted after user interaction, falls back to muted seamlessly)
+  const playVideoSafely = useCallback((video: HTMLVideoElement | null, preferUnmuted: boolean) => {
+    if (!video || userPausedRef.current) {
+      if (video && !video.paused) video.pause();
       setIsStudioPlaying(false);
       return;
     }
 
-    if (video.currentTime > 0 && video.ended) {
+    if (video.ended) {
       video.currentTime = 0;
     }
 
     video.playsInline = true;
     video.loop = true;
 
-    // Direct unmuted audio playback
-    video.muted = false;
-    video.volume = 1.0;
+    const shouldUnmute = preferUnmuted && hasUserInteracted.current;
+    video.muted = !shouldUnmute;
+    video.volume = shouldUnmute ? 1.0 : 0;
+    setIsMutedState(!shouldUnmute);
 
-    const playPromise = video.play();
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => {
-          setIsStudioPlaying(true);
-        })
-        .catch((err) => {
-          // AbortError is natural when switching slides rapidly
-          if (err?.name === 'AbortError') {
-            return;
-          }
-          // If browser policy strictly blocks unmuted playback without prior touch, fall back to muted
-          if (err?.name === 'NotAllowedError') {
+    const attemptPlay = () => {
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            setIsStudioPlaying(true);
+            setIsMutedState(video.muted);
+          })
+          .catch((err) => {
+            if (err?.name === 'AbortError') return;
+            // Fallback to muted playback if browser blocks unmuted autoplay
             video.muted = true;
+            setIsMutedState(true);
             video.play()
-              .then(() => {
-                setIsStudioPlaying(true);
-              })
+              .then(() => setIsStudioPlaying(true))
               .catch((e) => {
-                if (e?.name !== 'AbortError') {
-                  setIsStudioPlaying(false);
-                }
+                if (e?.name !== 'AbortError') setIsStudioPlaying(false);
               });
-          } else {
-            setIsStudioPlaying(false);
-          }
-        });
+          });
+      }
+    };
+
+    if (video.readyState >= 2) {
+      attemptPlay();
+    } else {
+      const onReady = () => {
+        video.removeEventListener('canplay', onReady);
+        if (!userPausedRef.current) {
+          attemptPlay();
+        }
+      };
+      video.addEventListener('canplay', onReady, { once: true });
+      attemptPlay();
     }
   }, []);
 
-  // Play active center video when in view or when user switches cards
+  // Silence inactive videos and play active center card when visible
   useEffect(() => {
-    // 1. Pause, silence and reset all inactive videos
     Object.entries(videoRefs.current).forEach(([k, vid]) => {
       if (vid && Number(k) !== activeStudioIndex) {
         try {
           if (!vid.paused) vid.pause();
           vid.currentTime = 0;
           vid.muted = true;
-          vid.volume = 0;
         } catch {}
       }
     });
 
-    // 2. Play active center video only if stage is visible and user hasn't explicitly stopped it
     const activeVideo = videoRefs.current[activeStudioIndex];
     if (activeVideo) {
-      if (isStageInView && userWantsPlaying.current) {
-        playVideoSafely(activeVideo);
+      if (isStageInView && !userPausedRef.current) {
+        playVideoSafely(activeVideo, hasUserInteracted.current);
       } else {
-        activeVideo.pause();
+        if (!activeVideo.paused) activeVideo.pause();
         activeVideo.muted = true;
         setIsStudioPlaying(false);
       }
     }
   }, [activeStudioIndex, isStageInView, playVideoSafely]);
 
-  // Auto-pause video and stop audio when scrolled out of viewport, and resume with audio when scrolled in
+  // Observe outer flat section (never preserve-3d stage) to auto-play/pause on scroll
   useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          const currentVideo = videoRefs.current[activeStudioIndexRef.current];
-          if (!entry.isIntersecting) {
-            setIsStageInView(false);
-            if (currentVideo) {
-              currentVideo.pause();
-              currentVideo.muted = true;
-              setIsStudioPlaying(false);
-            }
-          } else {
-            setIsStageInView(true);
-            // User scrolled into view: ONLY resume active video if user has already explicitly clicked play
-            if (currentVideo && hasUserInitiatedPlay.current && userWantsPlaying.current) {
-              currentVideo.muted = false;
-              currentVideo.volume = 1.0;
-              playVideoSafely(currentVideo);
-            }
-          }
-        });
+        const entry = entries[0];
+        if (!entry) return;
+        const visible = entry.isIntersecting;
+        setIsStageInView(visible);
+        const currentVideo = videoRefs.current[activeStudioIndexRef.current];
+        if (!visible && currentVideo) {
+          currentVideo.pause();
+          currentVideo.muted = true;
+          setIsStudioPlaying(false);
+        }
       },
-      { threshold: 0.15 }
+      { threshold: 0.05, rootMargin: '80px 0px' }
     );
 
-    if (stageRef.current) {
-      observer.observe(stageRef.current);
-    }
+    observer.observe(el);
 
     const handleVisibilityChange = () => {
       const currentVideo = videoRefs.current[activeStudioIndexRef.current];
@@ -192,10 +178,8 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
           currentVideo.pause();
           setIsStudioPlaying(false);
         }
-      } else {
-        if (currentVideo && currentVideo.paused && hasUserInitiatedPlay.current && userWantsPlaying.current) {
-          playVideoSafely(currentVideo);
-        }
+      } else if (currentVideo && currentVideo.paused && !userPausedRef.current && isStageInView) {
+        playVideoSafely(currentVideo, hasUserInteracted.current);
       }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -204,40 +188,15 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
       observer.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [playVideoSafely]);
+  }, [playVideoSafely, isStageInView]);
 
-  // Handle switching active work
+  // Handle switching active work (useEffect plays newly focused card reliably after render)
   const handleSelectWork = useCallback((newIndex: number) => {
     if (newIndex === activeStudioIndex) return;
-
     hasUserInteracted.current = true;
-    isAudioActive.current = true;
-    hasUserInitiatedPlay.current = true;
-    userWantsPlaying.current = true;
-    
-    // Forcibly silence and pause all inactive video references immediately to guarantee zero audio leak
-    Object.entries(videoRefs.current).forEach(([k, v]) => {
-      if (v && Number(k) !== newIndex) {
-        try {
-          v.pause();
-          v.currentTime = 0;
-          v.muted = true;
-          v.volume = 0;
-        } catch {}
-      }
-    });
-
+    userPausedRef.current = false;
     setActiveStudioIndex(newIndex);
-    setIsStudioPlaying(true);
-
-    // Immediately start playing the target video with sound on the first scroll/click
-    const targetVideo = videoRefs.current[newIndex];
-    if (targetVideo && userWantsPlaying.current) {
-      targetVideo.muted = false;
-      targetVideo.volume = 1.0;
-      playVideoSafely(targetVideo);
-    }
-  }, [activeStudioIndex, playVideoSafely]);
+  }, [activeStudioIndex]);
 
   // Seamless Infinite Loop Navigation (Prev / Next)
   const handlePrevWork = useCallback(() => {
@@ -250,28 +209,32 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
     handleSelectWork(nextIndex);
   }, [activeStudioIndex, totalWorks, handleSelectWork]);
 
-  // Toggle Play / Pause for the active focused video (tap anywhere on center card)
+  // Toggle Play / Unmute / Pause for the active center video
   const toggleStudioPlay = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     hasUserInteracted.current = true;
-    isAudioActive.current = true;
 
     const activeVideo = videoRefs.current[activeStudioIndex];
     if (!activeVideo) return;
 
-    if (!activeVideo.paused && isStudioPlaying) {
-      // User explicitly stopped/paused the video
-      userWantsPlaying.current = false;
+    if (!activeVideo.paused && activeVideo.muted) {
+      // Currently auto-playing muted -> tap unmutes immediately
+      userPausedRef.current = false;
+      activeVideo.muted = false;
+      activeVideo.volume = 1.0;
+      setIsMutedState(false);
+      setIsStudioPlaying(true);
+      activeVideo.play().catch(() => {});
+    } else if (!activeVideo.paused) {
+      // Currently playing with audio -> tap pauses
+      userPausedRef.current = true;
       activeVideo.pause();
       setIsStudioPlaying(false);
     } else {
-      // User explicitly requested playback / clicked to start
-      hasUserInitiatedPlay.current = true;
-      userWantsPlaying.current = true;
-      activeVideo.muted = false;
-      activeVideo.volume = 1.0;
-      setIsStudioPlaying(true);
-      playVideoSafely(activeVideo);
+      // Currently paused -> tap plays with audio
+      userPausedRef.current = false;
+      setIsStageInView(true);
+      playVideoSafely(activeVideo, true);
     }
   };
 
@@ -402,6 +365,7 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
 
       {/* Flagship Section: 3D Coverflow Reel Theater Showcase */}
       <section 
+        ref={sectionRef}
         id="creative-production" 
         className="relative overflow-hidden bg-gradient-to-b from-[#B8C1FA] via-[#C8D1FD] to-white py-6 sm:py-16 md:py-20 px-3 sm:px-6 lg:px-8 scroll-mt-[54px] select-none"
       >
@@ -471,7 +435,7 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
           <div 
             ref={stageRef}
             className="relative w-full h-[390px] sm:h-[480px] md:h-[520px] flex items-center justify-center my-2 select-none overflow-hidden sm:overflow-visible touch-pan-y"
-            style={{ perspective: '1200px', transformStyle: 'preserve-3d', willChange: 'transform' }}
+            style={{ perspective: '1200px', transformStyle: 'preserve-3d' }}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
@@ -479,7 +443,7 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
             <button
               type="button"
               onClick={handlePrevWork}
-              className="absolute left-1.5 sm:left-6 md:left-10 z-40 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-white/80 hover:bg-white text-slate-950 border border-white/60 shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all cursor-pointer backdrop-blur-md"
+              className="absolute left-1.5 sm:left-6 md:left-10 z-40 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-white text-slate-950 border border-slate-200/80 shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-transform cursor-pointer"
               title="Previous Video"
               aria-label="Previous Video"
             >
@@ -490,7 +454,7 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
             <button
               type="button"
               onClick={handleNextWork}
-              className="absolute right-1.5 sm:right-6 md:right-10 z-40 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-white/80 hover:bg-white text-slate-950 border border-white/60 shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all cursor-pointer backdrop-blur-md"
+              className="absolute right-1.5 sm:right-6 md:right-10 z-40 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-white text-slate-950 border border-slate-200/80 shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-transform cursor-pointer"
               title="Next Video"
               aria-label="Next Video"
             >
@@ -513,7 +477,7 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
                   onClick={() => {
                     if (!isCenter) handleSelectWork(idx);
                   }}
-                  className={`absolute top-1/2 left-1/2 w-[205px] sm:w-[260px] md:w-[285px] h-[360px] sm:h-[455px] md:h-[495px] rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer select-none transition-all duration-300 ${
+                  className={`absolute top-1/2 left-1/2 w-[205px] sm:w-[260px] md:w-[285px] h-[360px] sm:h-[455px] md:h-[495px] rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer select-none transition-shadow duration-300 ${
                     isCenter 
                       ? 'shadow-[0_20px_50px_-10px_rgba(255,59,20,0.35),0_10px_30px_-5px_rgba(0,0,0,0.3)] ring-1 ring-white/50' 
                       : 'shadow-xl hover:ring-1 hover:ring-white/40'
@@ -535,12 +499,8 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
                     <video
                       ref={(el) => {
                         if (el) {
+                          el.defaultMuted = true;
                           videoRefs.current[idx] = el;
-                          if (idx === activeStudioIndex && isStageInView && hasUserInitiatedPlay.current && userWantsPlaying.current) {
-                            el.muted = false;
-                            el.volume = 1.0;
-                            playVideoSafely(el);
-                          }
                         } else {
                           delete videoRefs.current[idx];
                         }
@@ -549,10 +509,9 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
                       poster={work.poster ? encodeURI(work.poster) : undefined}
                       className="absolute inset-0 w-full h-full object-cover bg-transparent cursor-pointer z-[2]"
                       loop
-                      autoPlay={isCenter && isStageInView && hasUserInitiatedPlay.current && userWantsPlaying.current}
-                      muted={!isCenter}
                       playsInline
-                      preload={isCenter ? "auto" : "none"}
+                      disablePictureInPicture
+                      preload={isCenter ? "auto" : "metadata"}
                       onPlay={() => {
                         if (isCenter) setIsStudioPlaying(true);
                       }}
@@ -573,19 +532,32 @@ export const CreativeProductionPage: React.FC<CreativeProductionPageProps> = () 
                   {/* Active Center Video: Controls */}
                   {isCenter ? (
                     <>
-                      {/* Center Play / Pause Overlay (Zero buffering spinner obstruction) */}
+                      {/* Center Play / Pause Overlay */}
                       <div 
                         onClick={toggleStudioPlay}
                         className="absolute inset-0 z-20 flex items-center justify-center cursor-pointer group/centerplay"
                       >
                         {!isStudioPlaying ? (
-                          <div className="w-14 h-14 sm:w-18 sm:h-18 rounded-full bg-[#FF3B14]/90 hover:bg-[#FF3B14] backdrop-blur-md text-white flex items-center justify-center shadow-[0_0_35px_rgba(255,59,20,0.6)] hover:scale-110 active:scale-95 transition-all border border-white/30">
+                          <div className="w-14 h-14 sm:w-18 sm:h-18 rounded-full bg-[#FF3B14]/95 hover:bg-[#FF3B14] text-white flex items-center justify-center shadow-[0_0_35px_rgba(255,59,20,0.6)] hover:scale-110 active:scale-95 transition-transform border border-white/30">
                             <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-white ml-1 text-white" />
                           </div>
                         ) : (
-                          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-black/50 hover:bg-[#FF3B14] backdrop-blur-md text-white flex items-center justify-center opacity-0 group-hover/centerplay:opacity-100 active:opacity-100 transition-opacity shadow-xl border border-white/20">
-                            <Pause className="w-5 h-5 sm:w-6 sm:h-6 fill-white" />
-                          </div>
+                          <>
+                            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-black/65 hover:bg-[#FF3B14] text-white flex items-center justify-center opacity-0 group-hover/centerplay:opacity-100 active:opacity-100 transition-opacity shadow-xl border border-white/20">
+                              <Pause className="w-5 h-5 sm:w-6 sm:h-6 fill-white" />
+                            </div>
+                            {/* Subtle Tap-for-Sound / Audio badge in bottom-right */}
+                            <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/75 text-white/95 text-[11px] font-medium inline-flex items-center gap-1.5 border border-white/15">
+                              {isMutedState ? (
+                                <>
+                                  <VolumeX className="w-3.5 h-3.5 text-[#FF6B4A]" />
+                                  <span>Tap for sound</span>
+                                </>
+                              ) : (
+                                <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                              )}
+                            </div>
+                          </>
                         )}
                       </div>
                     </>

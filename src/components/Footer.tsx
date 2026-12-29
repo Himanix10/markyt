@@ -85,6 +85,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateToCreatives }) => {
               </li>
               <li>
                 <a 
+                  href="#personal-branding" 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection('#personal-branding');
+                  }}
+                  className="hover:text-emerald-700 transition-colors"
+                >
+                  Personal Branding
+                </a>
+              </li>
+              <li>
+                <a 
                   href="#website-services" 
                   onClick={(e) => {
                     e.preventDefault();

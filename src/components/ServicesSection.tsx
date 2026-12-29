@@ -36,86 +36,174 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
     <section 
       ref={sectionRef}
       id="creatives" 
-      className="py-14 sm:py-20 md:py-24 bg-gradient-to-b from-[#FFF5EC] via-[#FDF0F6] to-[#EEFAF7] text-slate-900 relative overflow-hidden border-t border-slate-900/10 scroll-mt-[54px] select-none cursor-default"
+      className={`py-14 sm:py-20 md:py-24 text-slate-900 relative overflow-hidden border-t border-slate-900/10 scroll-mt-[54px] select-none cursor-default ${!isInView ? 'svc-offscreen' : ''}`}
+      style={{
+        background:
+          'linear-gradient(155deg, #FFF6EE 0%, #FDF0F5 48%, #ECFBF6 100%)',
+      }}
     >
+      <style>{`
+        @keyframes svcStudioDriftLeft {
+          0% { transform: translate3d(0px, 0px, 0) scale(1); }
+          50% { transform: translate3d(28px, -18px, 0) scale(1.06); }
+          100% { transform: translate3d(-14px, 14px, 0) scale(0.98); }
+        }
+        @keyframes svcStudioDriftRight {
+          0% { transform: translate3d(0px, 0px, 0) scale(1); }
+          50% { transform: translate3d(-28px, 20px, 0) scale(1.06); }
+          100% { transform: translate3d(16px, -14px, 0) scale(0.98); }
+        }
+        @keyframes svcAuroraFloat {
+          0% { transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg); }
+          50% { transform: translate3d(18px, -22px, 0) scale(1.07) rotate(6deg); }
+          100% { transform: translate3d(-16px, 16px, 0) scale(0.96) rotate(-4deg); }
+        }
+        @keyframes svcOrbBob {
+          0% { transform: translate3d(0px, 0px, 0) scale(0.96); }
+          50% { transform: translate3d(0px, -10px, 0) scale(1.06); }
+          100% { transform: translate3d(0px, 4px, 0) scale(0.98); }
+        }
+        .svc-glow-left {
+          animation: svcStudioDriftLeft 16s ease-in-out infinite alternate;
+          will-change: transform;
+        }
+        .svc-glow-right {
+          animation: svcStudioDriftRight 18s ease-in-out -4s infinite alternate;
+          will-change: transform;
+        }
+        .svc-glow-mid {
+          animation: svcAuroraFloat 20s ease-in-out -7s infinite alternate;
+          will-change: transform;
+        }
+        .svc-orb {
+          animation: svcOrbBob 8s ease-in-out infinite alternate;
+          will-change: transform;
+        }
+        .svc-offscreen .svc-glow-left,
+        .svc-offscreen .svc-glow-right,
+        .svc-offscreen .svc-glow-mid,
+        .svc-offscreen .svc-orb {
+          animation-play-state: paused !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .svc-glow-left,
+          .svc-glow-right,
+          .svc-glow-mid,
+          .svc-orb {
+            animation: none !important;
+            transform: none !important;
+          }
+        }
+      `}</style>
+
       {/* Anchor for backward-compatible #services links */}
       <div id="services" className="absolute -top-[54px] left-0 pointer-events-none" />
-      {/* Dynamic Multi-Color Ambient Luxury Glow Blobs (Creative Section Welcome Wash) */}
-      <div className="hidden sm:block absolute inset-0 pointer-events-none overflow-hidden -z-0">
-        {/* Top-Left Sunset Radiant Coral/Peach Glow */}
-        <div className="absolute -top-12 -left-16 w-[580px] h-[580px] rounded-full bg-gradient-to-br from-[#FF6B4A]/35 via-[#FFA07A]/28 to-transparent blur-3xl pointer-events-none transform-gpu" />
-        
-        {/* Top Center-Right Warm Golden Sunlight Glow */}
-        <div className="absolute -top-10 right-1/4 w-[480px] h-[480px] rounded-full bg-gradient-to-b from-[#FBBF24]/32 via-[#FCD34D]/20 to-transparent blur-3xl pointer-events-none transform-gpu" />
 
-        {/* Right Tropical Emerald / Mint Glow */}
-        <div className="absolute top-1/4 -right-16 w-[580px] h-[580px] rounded-full bg-gradient-to-bl from-[#00D2B4]/32 via-[#2DD4BF]/24 to-transparent blur-3xl pointer-events-none transform-gpu" />
-        
-        {/* Bottom Center Creative Lavender / Violet Glow */}
-        <div className="absolute -bottom-16 left-1/4 w-[520px] h-[520px] rounded-full bg-gradient-to-tr from-[#A855F7]/25 via-[#EC4899]/20 to-transparent blur-3xl pointer-events-none transform-gpu" />
-
-        {/* Bottom-Right Soft Rose Petal Glow */}
-        <div className="absolute -bottom-10 -right-10 w-[450px] h-[450px] rounded-full bg-gradient-to-tl from-[#FB7185]/24 via-[#FDA4AF]/18 to-transparent blur-3xl pointer-events-none transform-gpu" />
-
-        {/* Tactile Designer Radial Dot Grid Texture */}
-        <div 
-          className="absolute inset-0 opacity-[0.42]"
+      {/* Lively & Editorial Chromatic Aurora Background (Line-Free, GPU-light radial feathering) */}
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+        {/* Top-Center Soft Pearl Halo behind Headline */}
+        <div
+          className="absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] sm:w-[1100px] h-[360px] rounded-full"
           style={{
-            backgroundImage: 'radial-gradient(rgba(15, 23, 42, 0.12) 1.2px, transparent 1.2px)',
-            backgroundSize: '24px 24px',
+            background:
+              'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.35) 38%, rgba(255, 255, 255, 0) 72%)',
           }}
         />
 
-        {/* ================= Decorative Creative Accents ================= */}
-        {/* Top-Left Coral Sparkle Star */}
-        <div className="absolute top-8 sm:top-12 left-8 sm:left-14 text-[#FF6B4A] opacity-80 pointer-events-none">
-          <svg className="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
-          </svg>
-        </div>
-
-        {/* Top-Left Orange Plus Symbol */}
-        <div className="absolute top-6 sm:top-8 left-24 sm:left-36 text-[#FF5722] font-black text-xl font-mono opacity-70 pointer-events-none">
-          +
-        </div>
-
-        {/* Top-Left Peach Squiggle Ribbon */}
-        <svg className="absolute top-22 sm:top-24 left-10 sm:left-16 w-16 sm:w-20 h-5 text-[#F97316] opacity-60 pointer-events-none" viewBox="0 0 100 25" fill="none">
-          <path d="M5,15 Q25,0 45,15 T85,15" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-        </svg>
-
-        {/* Top-Right Golden Amber Sparkle Star */}
-        <div className="absolute top-10 sm:top-14 right-10 sm:right-16 text-[#F59E0B] opacity-85 pointer-events-none">
-          <svg className="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
-          </svg>
-        </div>
-
-        {/* Top-Right Teal Plus Symbol */}
-        <div className="absolute top-14 sm:top-18 right-28 sm:right-40 text-[#00A887] font-black text-xl font-mono opacity-75 pointer-events-none">
-          +
-        </div>
-
-        {/* Top-Right Mint Wavy Ribbon */}
-        <svg className="absolute top-20 sm:top-24 right-8 sm:right-14 w-18 sm:w-24 h-5 text-[#00B48C] opacity-60 pointer-events-none" viewBox="0 0 100 25" fill="none">
-          <path d="M5,15 Q25,0 45,15 T85,15" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-        </svg>
-
-        {/* Bottom-Left Radiant Cyan Dot Cluster */}
-        <div 
-          className="absolute bottom-8 left-8 w-16 h-16 opacity-35 pointer-events-none"
+        {/* Top-Left: Radiant Sunset Apricot & Coral Studio Bloom */}
+        <div
+          className="svc-glow-left absolute -top-24 -left-32 w-[520px] h-[520px] sm:w-[760px] sm:h-[760px] rounded-full"
           style={{
-            backgroundImage: 'radial-gradient(#06B6D4 1.5px, transparent 1.5px)',
-            backgroundSize: '10px 10px',
+            background:
+              'radial-gradient(circle, rgba(255, 134, 94, 0.34) 0%, rgba(255, 179, 138, 0.18) 38%, rgba(255, 224, 206, 0) 72%)',
           }}
         />
 
-        {/* Bottom-Right Violet Sparkle Star */}
-        <div className="absolute bottom-10 right-12 text-[#A855F7] opacity-75 pointer-events-none">
-          <svg className="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
+        {/* Upper-Center-Left: Warm Champagne Gold Glint */}
+        <div
+          className="svc-glow-mid absolute -top-20 left-[22%] w-[420px] h-[420px] sm:w-[580px] sm:h-[580px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, rgba(253, 224, 130, 0.10) 42%, rgba(253, 224, 130, 0) 72%)',
+          }}
+        />
+
+        {/* Right Hemisphere: Luminous Mint & Emerald Bloom */}
+        <div
+          className="svc-glow-right absolute top-[14%] -right-32 w-[520px] h-[520px] sm:w-[760px] sm:h-[760px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(20, 210, 180, 0.30) 0%, rgba(94, 234, 212, 0.16) 40%, rgba(204, 251, 241, 0) 72%)',
+          }}
+        />
+
+        {/* Lower-Left: Soft Rose-Orchid Ambient Wash */}
+        <div
+          className="svc-glow-mid absolute -bottom-28 left-[12%] w-[480px] h-[480px] sm:w-[660px] sm:h-[660px] rounded-full"
+          style={{
+            animationDelay: '-9s',
+            background:
+              'radial-gradient(circle, rgba(244, 114, 182, 0.20) 0%, rgba(192, 132, 252, 0.12) 40%, rgba(244, 114, 182, 0) 72%)',
+          }}
+        />
+
+        {/* Center Illuminated Spotlight Stage behind 3D Magnet */}
+        <div
+          className="absolute top-[55%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] sm:w-[740px] h-[480px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.32) 38%, rgba(255, 255, 255, 0) 70%)',
+          }}
+        />
+
+        {/* Soft Translucent Glassmorphic Orbs (Depth without Lines) */}
+        <div
+          className="svc-orb hidden sm:block absolute top-[14%] left-[7%] w-16 h-16 rounded-full border border-white/60"
+          style={{
+            animationDelay: '0s',
+            background: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(255,160,122,0.16) 65%, transparent)',
+          }}
+        />
+        <div
+          className="svc-orb hidden sm:block absolute top-[20%] right-[8%] w-20 h-20 rounded-full border border-white/60"
+          style={{
+            animationDelay: '-3s',
+            background: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(45,212,191,0.16) 65%, transparent)',
+          }}
+        />
+        <div
+          className="svc-orb hidden sm:block absolute bottom-[14%] left-[12%] w-12 h-12 rounded-full border border-white/55"
+          style={{
+            animationDelay: '-5.5s',
+            background: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(251,191,36,0.18) 65%, transparent)',
+          }}
+        />
+        <div
+          className="svc-orb hidden sm:block absolute bottom-[12%] right-[14%] w-14 h-14 rounded-full border border-white/55"
+          style={{
+            animationDelay: '-2s',
+            background: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(244,114,182,0.16) 65%, transparent)',
+          }}
+        />
+
+        {/* Four Subtle 4-Point Prismatic Sparkles */}
+        {[
+          { className: 'top-[10%] left-[13%] w-4 h-4', color: '#F97316', delay: '0s' },
+          { className: 'top-[12%] right-[16%] w-3.5 h-3.5', color: '#0D9488', delay: '-2.2s' },
+          { className: 'bottom-[19%] left-[7%] w-3.5 h-3.5', color: '#EAB308', delay: '-4.4s' },
+          { className: 'bottom-[16%] right-[7%] w-4 h-4', color: '#EC4899', delay: '-1.5s' },
+        ].map((star, idx) => (
+          <svg
+            key={`svc-sparkle-${idx}`}
+            viewBox="0 0 24 24"
+            className={`svc-orb hidden sm:block absolute ${star.className}`}
+            style={{ animationDelay: star.delay }}
+            fill={star.color}
+            opacity="0.75"
+          >
+            <path d="M12 0C13.2 8.2 15.8 10.8 24 12C15.8 13.2 13.2 15.8 12 24C10.8 15.8 8.2 13.2 0 12C8.2 10.8 10.8 8.2 12 0Z" />
           </svg>
-        </div>
+        ))}
       </div>
 
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 py-2 sm:py-4">

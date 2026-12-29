@@ -20,6 +20,9 @@ const CreativeProductionPage = lazy(() =>
 const CreativeArtStylesSection = lazy(() =>
   import('./components/CreativeArtStylesSection').then((m) => ({ default: m.CreativeArtStylesSection }))
 );
+const PersonalBrandingSection = lazy(() =>
+  import('./components/PersonalBrandingSection').then((m) => ({ default: m.PersonalBrandingSection }))
+);
 const WebsiteServicesSection = lazy(() =>
   import('./components/WebsiteServicesSection').then((m) => ({ default: m.WebsiteServicesSection }))
 );
@@ -98,6 +101,11 @@ export default function App() {
 
           {/* 10. If You're Just Here for the Creative - Art Styles Lookbook */}
           <CreativeArtStylesSection
+            onOpenQuestionnaire={scrollToContact}
+          />
+
+          {/* 10.5 Personal Branding for Founders, Doctors, Coaches & Experts */}
+          <PersonalBrandingSection
             onOpenQuestionnaire={scrollToContact}
           />
 

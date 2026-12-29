@@ -210,7 +210,7 @@ export const CreativeArtStylesSection: React.FC<CreativeArtStylesSectionProps> =
     <section
       ref={sectionRef}
       id="social-media"
-      className="relative pt-8 sm:pt-16 md:pt-20 pb-12 sm:pb-24 bg-white text-slate-900 border-b border-slate-200/80 overflow-hidden select-none scroll-mt-[54px]"
+      className="relative pt-8 sm:pt-16 md:pt-20 pb-8 sm:pb-14 bg-white text-slate-900 overflow-hidden select-none scroll-mt-[54px]"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
@@ -365,7 +365,7 @@ export const CreativeArtStylesSection: React.FC<CreativeArtStylesSectionProps> =
                     {/* Centered Play Button when Paused or Loading (instant spinner on press) */}
                     {!isPlaying && (
                       <div className="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none z-20">
-                        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#FF3B14]/95 hover:bg-[#FF3B14] backdrop-blur-md text-white flex items-center justify-center shadow-[0_0_30px_rgba(255,59,20,0.65)] group-hover:scale-110 active:scale-95 transition-all border border-white/40">
+                        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#FF3B14]/95 hover:bg-[#FF3B14] text-white flex items-center justify-center shadow-[0_0_30px_rgba(255,59,20,0.65)] group-hover:scale-110 active:scale-95 transition-transform border border-white/40">
                           {loadingAudioIndex === idx ? (
                             <div className="w-5 h-5 sm:w-6 sm:h-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
                           ) : (
@@ -378,7 +378,7 @@ export const CreativeArtStylesSection: React.FC<CreativeArtStylesSectionProps> =
                     {/* Hover Pause Indicator when Playing */}
                     {isPlaying && (
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20 pointer-events-none z-20">
-                        <div className="w-12 h-12 rounded-full bg-black/70 backdrop-blur-md text-white flex items-center justify-center shadow-lg border border-white/20">
+                        <div className="w-12 h-12 rounded-full bg-black/75 text-white flex items-center justify-center shadow-lg border border-white/20">
                           <Pause className="w-5 h-5 fill-white text-white" />
                         </div>
                       </div>

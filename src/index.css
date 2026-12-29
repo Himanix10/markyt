@@ -25,6 +25,14 @@
   height: 0 !important;
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .font-poppins {
   font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
 }
